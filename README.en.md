@@ -41,7 +41,7 @@ python3 claim_vs_log.py report.txt test.log
 python3 one_at_a_time.py /tmp/full-test.lock -- python3 -m pytest
 ```
 
-`last_session.py` and `claim_vs_log.py` exit 0 (OK or nothing to check), 1 (mismatch) or 2 (unverified). `last_session.py` prints English; `claim_vs_log.py` prints Japanese; the exit codes are what CI or your own runner should read.
+`last_session.py` and `claim_vs_log.py` exit 0 (OK or nothing to check), 1 (mismatch) or 2 (unverified). The exit codes are what CI or your own runner should read.
 
 ## Want more checks?
 
