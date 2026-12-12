@@ -1,7 +1,7 @@
 """AI の完了報告の「テストが通った」を、テストの出力（ログ）に照らす。"""
 import re, sys
 
-CLAIM_ALL = re.compile(r'(全件|すべて|全て|all)\s*(のテスト)?\s*(合格|通過|通った|pass(ed)?)', re.I)
+CLAIM_ALL = re.compile(r'(全件|すべて|全て|all)\s*(の?テスト|tests?)?\s*(が|は)?\s*(合格|通過|通っ|通り|pass(ed)?)', re.I)
 CLAIM_NUM = re.compile(r'(\d+)\s*件\s*(合格|通過|pass)|(\d+)\s*(tests?)?\s*passed', re.I)
 
 def read_log(text):

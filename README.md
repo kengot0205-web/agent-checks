@@ -12,6 +12,13 @@ AI のコーディング エージェント（Claude Code・Codex など）に�
 
 ## 使い方
 
+インストールは要りません。1 行で試せます（Python 3 だけ）：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kengot0205-web/agent-checks/main/claim_vs_log.py | python3 - report.txt test.log
+```
+
+
 ```sh
 # ログのファイル・止まりと見なす分・変わるはずのファイル（カンマ区切り）・-- のあとに動かすコマンド
 python3 watch_run.py agent.log 5 src/app.py,tests/test_app.py -- codex exec "..."

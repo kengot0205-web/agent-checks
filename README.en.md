@@ -10,6 +10,13 @@ Dependency-free Python scripts that check an AI coding agent's work before you r
 
 ## Usage
 
+No install. Try it with one line (Python 3 only):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kengot0205-web/agent-checks/main/claim_vs_log.py | python3 - report.txt test.log
+```
+
+
 ```sh
 # log file, minutes before "stalled", expected files (comma-separated), then the command after --
 python3 watch_run.py agent.log 5 src/app.py,tests/test_app.py -- codex exec "..."
