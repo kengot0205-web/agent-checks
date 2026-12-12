@@ -44,7 +44,8 @@ class Language(unittest.TestCase):
             r, l = Path(d, 'r.txt'), Path(d, 'l.txt')
             r.write_text('All tests passed', encoding='utf-8')
             l.write_text('Ran 42 tests in 1.0s\n\nFAILED (failures=2)\n', encoding='utf-8')
-            return run(ROOT / 'claim_vs_log.py', r, l, env={**os.environ, 'AGENT_CHECKS_LANG': lang})
+            return run(ROOT / 'claim_vs_log.py', r, l,
+                       env={**os.environ, 'AGENT_CHECKS_LANG': lang, 'PYTHONIOENCODING': 'utf-8'})
 
     def test_english_and_japanese(self):
         en, ja = self.claim('en'), self.claim('ja')
@@ -52,6 +53,15 @@ class Language(unittest.TestCase):
         self.assertIsNone(re.search('[ぁ-んァ-ン一-龥]', en.stdout))
         self.assertIn('ずれあり', ja.stdout)
         self.assertEqual((en.returncode, ja.returncode), (1, 1))
+
+    def test_falls_back_to_english_when_output_cannot_show_japanese(self):
+        with tempfile.TemporaryDirectory() as d:
+            r, l = Path(d, 'r.txt'), Path(d, 'l.txt')
+            r.write_text('All tests passed', encoding='utf-8')
+            l.write_text('Ran 42 tests in 1.0s\n\nOK\n', encoding='utf-8')
+            p = run(ROOT / 'claim_vs_log.py', r, l,
+                    env={**os.environ, 'AGENT_CHECKS_LANG': 'ja', 'PYTHONIOENCODING': 'cp1252'})
+            self.assertIn('OK: 42 ran', p.stdout)
 
     def test_scope_check_english(self):
         with tempfile.TemporaryDirectory() as d:

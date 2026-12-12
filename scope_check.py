@@ -2,7 +2,11 @@
 import fnmatch, os, subprocess, sys
 
 def japanese():
-    """Japanese when AGENT_CHECKS_LANG=ja or the system language is Japanese; English otherwise."""
+    """Japanese when AGENT_CHECKS_LANG=ja or the system language is Japanese, and the output can show it."""
+    try:
+        'ずれ'.encode(sys.stdout.encoding or 'ascii')
+    except (LookupError, UnicodeEncodeError):
+        return False  # a console that cannot show Japanese would print '????'
     forced = os.environ.get('AGENT_CHECKS_LANG', '').lower()
     if forced in ('ja', 'en'):
         return forced == 'ja'
