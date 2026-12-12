@@ -1,5 +1,7 @@
 # agent-checks — Claude Code・Codex の作業を機械で確かめる小さなスクリプト 3 本
 
+English: [README.en.md](README.en.md)
+
 AI のコーディング エージェント（Claude Code・Codex など）に作業を任せたとき、報告を読む前に機械で確かめるための、依存なしの Python スクリプトです。どれも 40 行前後で、読んでそのまま直せます。
 
 | スクリプト | 確かめること | 解説 |

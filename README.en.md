@@ -1,0 +1,30 @@
+# agent-checks — three small scripts to check Claude Code / Codex runs
+
+Dependency-free Python scripts that check an AI coding agent's work before you read its report. Each is about 40 lines, so you can read and change it.
+
+| Script | What it checks |
+| --- | --- |
+| `watch_run.py` | Whether the agent has stalled (the log stops growing). It stops the whole process group and records which files changed. |
+| `scope_check.py` | Whether the changed files stay inside the allowed paths, and whether the files that should change did change. |
+| `claim_vs_log.py` | Whether a report's "all tests passed" matches the last line of the test log. A log cut off before the summary line is "unverified", not "OK". |
+
+## Usage
+
+```sh
+# log file, minutes before "stalled", expected files (comma-separated), then the command after --
+python3 watch_run.py agent.log 5 src/app.py,tests/test_app.py -- codex exec "..."
+# base commit, allowed-paths file, required-paths file
+python3 scope_check.py main allowed.txt required.txt
+# report file, test log file
+python3 claim_vs_log.py report.txt test.log
+```
+
+`claim_vs_log.py` exits 0 (OK or nothing to check), 1 (mismatch) or 2 (unverified). Its messages are in Japanese; the exit codes are what CI or your own runner should read.
+
+## Want more checks?
+
+These scripts are small pieces of AI Agent Guard, a Mac tool that puts weakened tests, new skips, unreported changes and more into one table, and builds a weekly page and an evidence ZIP for a client. Free trial (Japanese for now): https://aiagentguard.pages.dev/
+
+## License
+
+MIT
