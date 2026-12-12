@@ -27,7 +27,7 @@ Windows（PowerShell）では：
 irm https://raw.githubusercontent.com/kengot0205-web/agent-checks/main/last_session.py | python -
 ```
 
-macOS・Linux・Windows で、毎回同じテストを流しています（Python 3.9 と 3.13。`.github/workflows/test.yml`）。
+macOS・Linux・Windows で、毎回同じテストを流しています（Python 3.10 と 3.13。`.github/workflows/test.yml`）。
 
 
 ```sh

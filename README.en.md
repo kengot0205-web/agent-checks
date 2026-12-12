@@ -25,7 +25,7 @@ On Windows (PowerShell):
 irm https://raw.githubusercontent.com/kengot0205-web/agent-checks/main/last_session.py | python -
 ```
 
-The same tests run on macOS, Linux and Windows on every push (Python 3.9 and 3.13, `.github/workflows/test.yml`).
+The same tests run on macOS, Linux and Windows on every push (Python 3.10 and 3.13, `.github/workflows/test.yml`).
 
 
 ```sh
