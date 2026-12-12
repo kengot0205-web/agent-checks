@@ -2,11 +2,11 @@
 import fnmatch, subprocess, sys
 
 def read_patterns(path):
-    with open(path) as f:
+    with open(path, encoding='utf-8') as f:
         return [line.strip() for line in f if line.strip() and not line.startswith('#')]
 
 def git_lines(*args):
-    return subprocess.run(['git', *args], capture_output=True, text=True, check=True).stdout.splitlines()
+    return subprocess.run(['git', *args], capture_output=True, text=True, encoding='utf-8', errors='replace', check=True).stdout.splitlines()
 
 def hits(pattern, files):
     if pattern.endswith('/'):  # フォルダはその下すべて
@@ -14,6 +14,7 @@ def hits(pattern, files):
     return [f for f in files if fnmatch.fnmatchcase(f, pattern)]
 
 def main():
+    sys.stdout.reconfigure(errors='replace')
     base, allowed_file, required_file = sys.argv[1:4]
     allowed, required = read_patterns(allowed_file), read_patterns(required_file)
     tracked = git_lines('ls-files')

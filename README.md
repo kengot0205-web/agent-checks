@@ -21,6 +21,14 @@ curl -fsSL https://raw.githubusercontent.com/kengot0205-web/agent-checks/main/la
 curl -fsSL https://raw.githubusercontent.com/kengot0205-web/agent-checks/main/claim_vs_log.py | python3 - report.txt test.log
 ```
 
+Windows（PowerShell）では：
+
+```powershell
+irm https://raw.githubusercontent.com/kengot0205-web/agent-checks/main/last_session.py | python -
+```
+
+macOS・Linux・Windows で、毎回同じテストを流しています（Python 3.9 と 3.13。`.github/workflows/test.yml`）。
+
 
 ```sh
 # ログのファイル・止まりと見なす分・変わるはずのファイル（カンマ区切り）・-- のあとに動かすコマンド

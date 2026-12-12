@@ -34,6 +34,8 @@ def check(report, log):
     return 0, f"問題なし（{got['ran']} 件を流し、失敗 0・飛ばし {got['skipped']}）"
 
 if __name__ == '__main__':
-    code, message = check(open(sys.argv[1]).read(), open(sys.argv[2]).read())
+    sys.stdout.reconfigure(errors='replace')  # 日本語を出せない端末でも止まらない
+    read = lambda p: open(p, encoding='utf-8', errors='replace').read()
+    code, message = check(read(sys.argv[1]), read(sys.argv[2]))
     print(message)
     sys.exit(code)

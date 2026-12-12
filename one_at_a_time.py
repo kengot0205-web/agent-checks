@@ -3,8 +3,17 @@ import os, subprocess, sys, time
 from pathlib import Path
 
 def alive(pid):
-    # kill -0 は権限のちがう相手を「いない」と見なすので、ps で「あるか」だけを見る
-    return subprocess.run(['ps', '-p', str(pid)], capture_output=True).returncode == 0
+    if os.name == 'nt':  # Windows：tasklist で「あるか」だけを見る
+        out = subprocess.run(['tasklist', '/FI', f'PID eq {pid}', '/NH', '/FO', 'CSV'],
+                             capture_output=True, text=True, errors='replace').stdout
+        return f'"{pid}"' in out
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True  # 権限のちがう相手でも「いる」
+    return True
 
 def take(lock, wait_note_sec=1800):
     started = time.monotonic(); noted = started
@@ -22,6 +31,7 @@ def take(lock, wait_note_sec=1800):
         time.sleep(5)
 
 def main():
+    sys.stderr.reconfigure(errors='replace')
     lock = Path(sys.argv[1]); cmd = sys.argv[sys.argv.index('--') + 1:]
     take(lock)
     try:

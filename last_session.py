@@ -33,9 +33,40 @@ def read_log(text):
     return None
 
 
+def projects_dir():
+    base = os.environ.get('CLAUDE_CONFIG_DIR') or os.path.join(os.path.expanduser('~'), '.claude')
+    return os.path.join(base, 'projects')
+
+
+def _same_folder(a, b):
+    if not a:
+        return False
+    return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+
+
+def _recorded_cwd(path, lines=50):
+    try:
+        with open(path, encoding='utf-8', errors='replace') as f:
+            for _, line in zip(range(lines), f):
+                try:
+                    cwd = json.loads(line).get('cwd')
+                except (ValueError, AttributeError):
+                    continue
+                if cwd:
+                    return cwd
+    except OSError:
+        pass
+    return None
+
+
 def latest_transcript(cwd):
-    folder = os.path.expanduser('~/.claude/projects/') + re.sub(r'[/.]', '-', cwd)
-    files = glob.glob(folder + '/*.jsonl')
+    root = projects_dir()
+    # Claude Code names the folder after the path, with every character but A-Z a-z 0-9 as '-'
+    # (/home/me/app -> -home-me-app, C:\work\app -> C--work-app).
+    files = glob.glob(os.path.join(glob.escape(os.path.join(root, re.sub(r'[^A-Za-z0-9]', '-', cwd))), '*.jsonl'))
+    if not files:  # long or unusual paths: find the sessions that recorded this folder
+        files = [f for f in glob.glob(os.path.join(glob.escape(root), '*', '*.jsonl'))
+                 if _same_folder(_recorded_cwd(f) or '', cwd)]
     return max(files, key=os.path.getmtime) if files else None
 
 
@@ -48,7 +79,7 @@ def _text(content):
 def read_session(path):
     """Final report (assistant text after the last real user prompt), test commands with output, cwd."""
     report, cmds, outputs, cwd = [], [], {}, None
-    for line in open(path, errors='replace'):
+    for line in open(path, encoding='utf-8', errors='replace'):
         try:
             d = json.loads(line)
         except ValueError:
@@ -89,7 +120,7 @@ def check(report, test_outputs):
 
 def unreported_changes(report, cwd):
     try:
-        out = subprocess.run(['git', 'status', '--porcelain', '-uall'], cwd=cwd, capture_output=True, text=True, timeout=30).stdout
+        out = subprocess.run(['git', 'status', '--porcelain', '-uall'], cwd=cwd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=30).stdout
     except (OSError, subprocess.SubprocessError):
         return None
     files = [l[3:].split(' -> ')[-1].strip('"') for l in out.splitlines() if l.strip()]
