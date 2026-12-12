@@ -1,4 +1,4 @@
-# agent-checks — Claude Code・Codex の作業を機械で確かめる小さなスクリプト 3 本
+# agent-checks — Claude Code・Codex の作業を機械で確かめる小さなスクリプト 4 本
 
 English: [README.en.md](README.en.md)
 
@@ -9,6 +9,7 @@ AI のコーディング エージェント（Claude Code・Codex など）に�
 | `watch_run.py` | エージェントが止まっていないか（ログが伸びない・時間切れ）。止めるときはプロセスの群れごと止め、前後の git の状態を残す | https://zenn.dev/kuro_urakata/articles/4e45bbde96f50c |
 | `scope_check.py` | 変えたファイルが「触ってよい範囲」に収まり、「変わるはずの範囲」が本当に変わったか | Zenn（2026-12-16 公開） |
 | `claim_vs_log.py` | 報告の「テストは全件合格」が、テストのログの最後の行と合うか（途中で切れたログは「未確認」） | Zenn（公開予定） |
+| `one_at_a_time.py` | 全件テストなどの重いコマンドを、ほかの AI・セッションと重ならないように 1 本ずつ流す（`mkdir` の鍵・持ち主のいない鍵だけ外す・鍵なしでは流さない） | Zenn（公開予定） |
 
 ## 使い方
 
@@ -26,6 +27,8 @@ python3 watch_run.py agent.log 5 src/app.py,tests/test_app.py -- codex exec "...
 python3 scope_check.py main allowed.txt required.txt
 # 完了の報告のファイル・テストのログのファイル
 python3 claim_vs_log.py report.txt test.log
+# 鍵のフォルダ・-- のあとに 1 本ずつ流したいコマンド（終わりのコードはそのコマンドのもの）
+python3 one_at_a_time.py /tmp/full-test.lock -- python3 -m pytest
 ```
 
 `claim_vs_log.py` の終わりのコードは、0 が問題なし、1 がずれあり、2 が未確認です。ほかの 2 本の終わりのコードは各ファイルの頭を見てください。CI や自分の回し役から呼べます。

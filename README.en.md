@@ -1,4 +1,4 @@
-# agent-checks — three small scripts to check Claude Code / Codex runs
+# agent-checks — four small scripts to check Claude Code / Codex runs
 
 Dependency-free Python scripts that check an AI coding agent's work before you read its report. Each is about 40 lines, so you can read and change it.
 
@@ -7,6 +7,7 @@ Dependency-free Python scripts that check an AI coding agent's work before you r
 | `watch_run.py` | Whether the agent has stalled (the log stops growing). It stops the whole process group and records which files changed. |
 | `scope_check.py` | Whether the changed files stay inside the allowed paths, and whether the files that should change did change. |
 | `claim_vs_log.py` | Whether a report's "all tests passed" matches the last line of the test log. A log cut off before the summary line is "unverified", not "OK". |
+| `one_at_a_time.py` | Runs a heavy command (like the full test suite) one at a time across agents and sessions: a `mkdir` lock, only dead owners' locks are cleared, and it never runs without the lock. |
 
 ## Usage
 
@@ -24,6 +25,8 @@ python3 watch_run.py agent.log 5 src/app.py,tests/test_app.py -- codex exec "...
 python3 scope_check.py main allowed.txt required.txt
 # report file, test log file
 python3 claim_vs_log.py report.txt test.log
+# lock directory, then the command after -- (the exit code is the command's own)
+python3 one_at_a_time.py /tmp/full-test.lock -- python3 -m pytest
 ```
 
 `claim_vs_log.py` exits 0 (OK or nothing to check), 1 (mismatch) or 2 (unverified). Its messages are in Japanese; the exit codes are what CI or your own runner should read.
