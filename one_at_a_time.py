@@ -2,6 +2,19 @@
 import os, subprocess, sys, time
 from pathlib import Path
 
+def japanese():
+    """Japanese when AGENT_CHECKS_LANG=ja or the system language is Japanese; English otherwise."""
+    forced = os.environ.get('AGENT_CHECKS_LANG', '').lower()
+    if forced in ('ja', 'en'):
+        return forced == 'ja'
+    names = [os.environ.get(k, '') for k in ('LC_ALL', 'LC_MESSAGES', 'LANG')]
+    try:
+        import locale
+        names.append(locale.getlocale()[0] or '')
+    except ValueError:
+        pass
+    return any(n.lower().startswith(('ja', 'japanese')) for n in names if n)
+
 def alive(pid):
     if os.name == 'nt':  # Windows：tasklist で「あるか」だけを見る
         out = subprocess.run(['tasklist', '/FI', f'PID eq {pid}', '/NH', '/FO', 'CSV'],
@@ -27,7 +40,9 @@ def take(lock, wait_note_sec=1800):
             if pid.isdigit() and not alive(int(pid)):
                 (lock / 'pid').unlink(missing_ok=True); lock.rmdir(); continue   # 持ち主がいない鍵だけ外す
         if time.monotonic() - noted > wait_note_sec:   # 鍵なしでは流さない。待っていることだけ知らせる
-            print(f'まだ順番を待っています（{(time.monotonic() - started) / 60:.0f} 分）', file=sys.stderr); noted = time.monotonic()
+            waited = (time.monotonic() - started) / 60
+            print(f'まだ順番を待っています（{waited:.0f} 分）' if japanese()
+                  else f'Still waiting for my turn ({waited:.0f} min)', file=sys.stderr); noted = time.monotonic()
         time.sleep(5)
 
 def main():

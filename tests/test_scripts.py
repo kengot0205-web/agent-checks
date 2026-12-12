@@ -38,6 +38,32 @@ class ClaimVsLog(unittest.TestCase):
         self.assertEqual(self.case('All tests passed', 'Ran 42 tests\n...').returncode, 2)
 
 
+class Language(unittest.TestCase):
+    def claim(self, lang):
+        with tempfile.TemporaryDirectory() as d:
+            r, l = Path(d, 'r.txt'), Path(d, 'l.txt')
+            r.write_text('All tests passed', encoding='utf-8')
+            l.write_text('Ran 42 tests in 1.0s\n\nFAILED (failures=2)\n', encoding='utf-8')
+            return run(ROOT / 'claim_vs_log.py', r, l, env={**os.environ, 'AGENT_CHECKS_LANG': lang})
+
+    def test_english_and_japanese(self):
+        en, ja = self.claim('en'), self.claim('ja')
+        self.assertIn('MISMATCH', en.stdout)
+        self.assertIsNone(re.search('[ぁ-んァ-ン一-龥]', en.stdout))
+        self.assertIn('ずれあり', ja.stdout)
+        self.assertEqual((en.returncode, ja.returncode), (1, 1))
+
+    def test_scope_check_english(self):
+        with tempfile.TemporaryDirectory() as d:
+            make_repo(d)
+            Path(d, 'allowed.txt').write_text('a.txt\n', encoding='utf-8')
+            Path(d, 'required.txt').write_text('a.txt\n', encoding='utf-8')
+            p = run(ROOT / 'scope_check.py', 'HEAD', 'allowed.txt', 'required.txt', cwd=d,
+                    env={**os.environ, 'AGENT_CHECKS_LANG': 'en'})
+            self.assertIn('Expected but untouched: a.txt', p.stdout)
+            self.assertIsNone(re.search('[ぁ-んァ-ン一-龥]', p.stdout))
+
+
 class ScopeCheck(unittest.TestCase):
     def test_outside_and_untouched(self):
         with tempfile.TemporaryDirectory() as d:

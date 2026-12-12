@@ -25,6 +25,8 @@ On Windows (PowerShell):
 irm https://raw.githubusercontent.com/kengot0205-web/agent-checks/main/last_session.py | python -
 ```
 
+Output is English, or Japanese when your system language is Japanese (force it with `AGENT_CHECKS_LANG=en` or `ja`).
+
 The same tests run on macOS, Linux and Windows on every push (Python 3.10 and 3.13, `.github/workflows/test.yml`).
 
 

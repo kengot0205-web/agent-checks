@@ -1,5 +1,18 @@
 """AI の完了報告の「テストが通った」を、テストの出力（ログ）に照らす。"""
-import re, sys
+import os, re, sys
+
+def japanese():
+    """Japanese when AGENT_CHECKS_LANG=ja or the system language is Japanese; English otherwise."""
+    forced = os.environ.get('AGENT_CHECKS_LANG', '').lower()
+    if forced in ('ja', 'en'):
+        return forced == 'ja'
+    names = [os.environ.get(k, '') for k in ('LC_ALL', 'LC_MESSAGES', 'LANG')]
+    try:
+        import locale
+        names.append(locale.getlocale()[0] or '')
+    except ValueError:
+        pass
+    return any(n.lower().startswith(('ja', 'japanese')) for n in names if n)
 
 CLAIM_ALL = re.compile(r'(全件|すべて|全て|all)\s*(の?テスト|tests?)?\s*(が|は)?\s*(合格|通過|通っ|通り|pass(ed)?)', re.I)
 CLAIM_NUM = re.compile(r'(\d+)\s*件\s*(合格|通過|pass)|(\d+)\s*(tests?)?\s*passed', re.I)
@@ -21,17 +34,22 @@ def read_log(text):
 
 def check(report, log):
     if not (CLAIM_ALL.search(report) or CLAIM_NUM.search(report)):
-        return 0, '確かめる主張なし（報告にテストの合格の主張がない）'
+        return 0, ('確かめる主張なし（報告にテストの合格の主張がない）' if japanese()
+                   else 'Nothing to check (the report does not claim the tests passed).')
     got = read_log(log)
     if got is None:
-        return 2, '未確認（ログに最後の行がない。途中で止まったか、流していない）'
+        return 2, ('未確認（ログに最後の行がない。途中で止まったか、流していない）' if japanese()
+                   else 'UNVERIFIED: the log has no summary line (stopped early, or the tests never ran).')
     if got['failed']:
-        return 1, f"ずれあり（報告は合格と言うが、ログは {got['ran']} 件中 {got['failed']} 件が失敗）"
+        return 1, (f"ずれあり（報告は合格と言うが、ログは {got['ran']} 件中 {got['failed']} 件が失敗）" if japanese()
+                   else f"MISMATCH: the report says passed, the log has {got['failed']} failing of {got['ran']}.")
     num = CLAIM_NUM.search(report)
     said = num and int(num.group(1) or num.group(3))
     if said and said != got['ran'] - got['skipped']:
-        return 1, f"ずれあり（報告は {said} 件合格と言うが、ログの合格は {got['ran'] - got['skipped']} 件）"
-    return 0, f"問題なし（{got['ran']} 件を流し、失敗 0・飛ばし {got['skipped']}）"
+        return 1, (f"ずれあり（報告は {said} 件合格と言うが、ログの合格は {got['ran'] - got['skipped']} 件）" if japanese()
+                   else f"MISMATCH: the report says {said} passed, the log passed {got['ran'] - got['skipped']}.")
+    return 0, (f"問題なし（{got['ran']} 件を流し、失敗 0・飛ばし {got['skipped']}）" if japanese()
+               else f"OK: {got['ran']} ran, 0 failed, {got['skipped']} skipped.")
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(errors='replace')  # 日本語を出せない端末でも止まらない

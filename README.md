@@ -27,6 +27,8 @@ Windows（PowerShell）では：
 irm https://raw.githubusercontent.com/kengot0205-web/agent-checks/main/last_session.py | python -
 ```
 
+表示は、日本語の環境では日本語、それ以外では英語です（`AGENT_CHECKS_LANG=ja` か `en` で決められます）。
+
 macOS・Linux・Windows で、毎回同じテストを流しています（Python 3.10 と 3.13。`.github/workflows/test.yml`）。
 
 
