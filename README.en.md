@@ -45,7 +45,7 @@ python3 one_at_a_time.py /tmp/full-test.lock -- python3 -m pytest
 
 ## Want more checks?
 
-These scripts are small pieces of AI Agent Guard, a Mac tool that puts weakened tests, new skips, unreported changes and more into one table, and builds a weekly page and an evidence ZIP for a client. Free trial (Japanese for now): https://aiagentguard.pages.dev/
+These scripts are small pieces of AI Agent Guard, a Mac tool that puts weakened tests, new skips, unreported changes and more into one table, and builds a weekly page and an evidence ZIP for a client. Free trial in English, no sign-up: https://aiagentguard.pages.dev/en/
 
 ## License
 
